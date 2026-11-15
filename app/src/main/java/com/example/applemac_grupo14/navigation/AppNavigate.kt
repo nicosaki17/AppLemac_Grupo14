@@ -8,7 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.example.applemac_grupo14.ui.auth.LoginScreen
 import com.example.applemac_grupo14.ui.auth.RegisterScreen
-import com.example.applemac_grupo14.ui.registroActividad.RegistroScreen
+import com.example.applemac_grupo14.ui.registroActividad.RegistroActividadScreen
 import com.example.applemac_grupo14.ui.screens.HomeScreenRouter
 
 enum class Pantalla { Home, Login, CrearCuenta, Registro }
@@ -41,6 +41,6 @@ fun AppNavegacion() {
             onVolverALogin = { pantalla = Pantalla.Login }
         )
 
-        Pantalla.Registro -> RegistroScreen()
+        Pantalla.Registro -> RegistroActividadScreen()
     }
 }
