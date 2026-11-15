@@ -53,6 +53,13 @@ object Catalogo {
 
     fun categoriasDe(idAmbito: Int) = categorias.filter { it.idAmbito == idAmbito }
     fun actividadesDe(idCategoria: Int) = actividades.filter { it.idCategoria == idCategoria }
+    fun actividadPorId(id: Int) = actividades.firstOrNull { it.id == id }
+
+    fun ambitoDeActividad(idActividad: Int): Ambito? {
+        val actividad = actividadPorId(idActividad) ?: return null
+        val categoria = categorias.firstOrNull { it.id == actividad.idCategoria } ?: return null
+        return ambitos.firstOrNull { it.id == categoria.idAmbito }
+    }
 }
 
 object RegistroRepositorio {
@@ -67,4 +74,8 @@ object RegistroRepositorio {
             .sortedByDescending { it.fechaHora }
 
     fun siguienteId(): Int = (registros.maxOfOrNull { it.id } ?: 0) + 1
+    fun actualizar(registro: Registro) {
+        val i = registros.indexOfFirst { it.id == registro.id }
+        if (i >= 0) registros[i] = registro
+    }
 }
