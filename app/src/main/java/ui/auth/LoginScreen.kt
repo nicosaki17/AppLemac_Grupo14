@@ -1,7 +1,5 @@
 package com.example.applemac_grupo14.ui.auth
 
-import com.example.applemac_grupo14.model.Usuario
-import com.example.applemac_grupo14.model.UsuarioRepositorio
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -16,15 +14,20 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.applemac_grupo14.model.Usuario
+import com.example.applemac_grupo14.model.UsuarioRepositorio
+import com.example.applemac_grupo14.model.Validadores
 
 @Composable
 fun LoginScreen(
     onLoginExitoso: (Usuario) -> Unit = {},
     onIrACrearCuenta: () -> Unit = {}
 ) {
-    var correo by rememberSaveable { mutableStateOf("") }
+    var alias by rememberSaveable { mutableStateOf("") }
     var contrasena by rememberSaveable { mutableStateOf("") }
-    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    var errorAlias by rememberSaveable { mutableStateOf<String?>(null) }
+    var errorContrasena by rememberSaveable { mutableStateOf<String?>(null) }
+    var errorGeneral by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier
@@ -41,33 +44,43 @@ fun LoginScreen(
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Ingresa con tu cuenta para continuar",
+            "Ingresa con tu alias de prueba para continuar",
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(24.dp))
 
         OutlinedTextField(
-            value = correo,
-            onValueChange = { correo = it; error = null },
-            label = { Text("Correo") },
+            value = alias,
+            onValueChange = {
+                alias = it
+                errorAlias = null
+                errorGeneral = null
+            },
+            label = { Text("Alias") },
             singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            isError = errorAlias != null,
+            supportingText = { errorAlias?.let { Text(it) } },
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(4.dp))
         OutlinedTextField(
             value = contrasena,
-            onValueChange = { contrasena = it; error = null },
+            onValueChange = {
+                contrasena = it
+                errorContrasena = null
+                errorGeneral = null
+            },
             label = { Text("Contraseña") },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            isError = error != null,
+            isError = errorContrasena != null,
+            supportingText = { errorContrasena?.let { Text(it) } },
             modifier = Modifier.fillMaxWidth()
         )
 
-        error?.let {
+        errorGeneral?.let {
             Spacer(Modifier.height(8.dp))
             Text(it, color = MaterialTheme.colorScheme.error)
         }
@@ -75,9 +88,13 @@ fun LoginScreen(
         Spacer(Modifier.height(24.dp))
         Button(
             onClick = {
-                val usuario = UsuarioRepositorio.login(correo, contrasena)
-                if (usuario != null) onLoginExitoso(usuario)
-                else error = "Correo o contraseña incorrectos"
+                errorAlias = Validadores.alias(alias)
+                errorContrasena = if (contrasena.isEmpty()) "Ingresa tu contraseña" else null
+                if (errorAlias == null && errorContrasena == null) {
+                    val usuario = UsuarioRepositorio.login(alias, contrasena)
+                    if (usuario != null) onLoginExitoso(usuario)
+                    else errorGeneral = "Alias o contraseña incorrectos"
+                }
             },
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
@@ -90,7 +107,7 @@ fun LoginScreen(
 
         Spacer(Modifier.height(16.dp))
         Text(
-            "Prueba: demo@lemac.cl / 123456",
+            "Prueba: usuario_demo / 123456",
             style = MaterialTheme.typography.bodySmall
         )
     }

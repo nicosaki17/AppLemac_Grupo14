@@ -15,17 +15,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.applemac_grupo14.model.Usuario
 import com.example.applemac_grupo14.model.UsuarioRepositorio
+import com.example.applemac_grupo14.model.Validadores
 
 @Composable
 fun RegisterScreen(
     onCuentaCreada: (Usuario) -> Unit = {},
     onVolverALogin: () -> Unit = {}
 ) {
-    var nombre by rememberSaveable { mutableStateOf("") }
-    var correo by rememberSaveable { mutableStateOf("") }
+    var alias by rememberSaveable { mutableStateOf("") }
     var contrasena by rememberSaveable { mutableStateOf("") }
     var confirmar by rememberSaveable { mutableStateOf("") }
-    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    var errorAlias by rememberSaveable { mutableStateOf<String?>(null) }
+    var errorContrasena by rememberSaveable { mutableStateOf<String?>(null) }
+    var errorConfirmar by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier
@@ -40,65 +42,57 @@ fun RegisterScreen(
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary
         )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Usa un alias ficticio. No ingreses datos personales reales.",
+            style = MaterialTheme.typography.bodyMedium
+        )
         Spacer(Modifier.height(24.dp))
 
         OutlinedTextField(
-            value = nombre,
-            onValueChange = { nombre = it; error = null },
-            label = { Text("Nombre") },
+            value = alias,
+            onValueChange = { alias = it; errorAlias = null },
+            label = { Text("Alias") },
             singleLine = true,
+            isError = errorAlias != null,
+            supportingText = { errorAlias?.let { Text(it) } },
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
-            value = correo,
-            onValueChange = { correo = it; error = null },
-            label = { Text("Correo") },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(4.dp))
         OutlinedTextField(
             value = contrasena,
-            onValueChange = { contrasena = it; error = null },
-            label = { Text("Contraseña (mín. 6 caracteres)") },
+            onValueChange = { contrasena = it; errorContrasena = null },
+            label = { Text("Contraseña") },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            isError = errorContrasena != null,
+            supportingText = { errorContrasena?.let { Text(it) } },
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(4.dp))
         OutlinedTextField(
             value = confirmar,
-            onValueChange = { confirmar = it; error = null },
+            onValueChange = { confirmar = it; errorConfirmar = null },
             label = { Text("Confirmar contraseña") },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            isError = error != null,
+            isError = errorConfirmar != null,
+            supportingText = { errorConfirmar?.let { Text(it) } },
             modifier = Modifier.fillMaxWidth()
         )
-
-        error?.let {
-            Spacer(Modifier.height(8.dp))
-            Text(it, color = MaterialTheme.colorScheme.error)
-        }
 
         Spacer(Modifier.height(24.dp))
         Button(
             onClick = {
-                error = when {
-                    nombre.isBlank() -> "Ingresa tu nombre"
-                    !correo.contains("@") -> "Correo no válido"
-                    contrasena.length < 6 -> "La contraseña debe tener al menos 6 caracteres"
-                    contrasena != confirmar -> "Las contraseñas no coinciden"
-                    UsuarioRepositorio.existeCorreo(correo) -> "Ese correo ya está registrado"
-                    else -> null
-                }
-                if (error == null) {
-                    val nuevo = Usuario(nombre.trim(), correo, contrasena)
-                    UsuarioRepositorio.registrar(nuevo)
+                errorAlias = Validadores.alias(alias)
+                    ?: if (UsuarioRepositorio.existeAlias(alias)) "Ese alias ya existe" else null
+                errorContrasena = Validadores.contrasena(contrasena)
+                errorConfirmar = Validadores.confirmacion(contrasena, confirmar)
+
+                if (errorAlias == null && errorContrasena == null && errorConfirmar == null) {
+                    val nuevo = UsuarioRepositorio.registrar(alias, contrasena)
                     onCuentaCreada(nuevo)
                 }
             },

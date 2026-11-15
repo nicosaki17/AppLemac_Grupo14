@@ -1,27 +1,46 @@
 package com.example.applemac_grupo14.model
 
 data class Usuario(
-    val nombre: String,
-    val correo: String,
-    val contrasena: String
+    val id: Int,
+    val alias: String,
+    val contrasena: String,
+    val recordatorioActivo: Boolean = false,
+    val horaRecordatorio: String? = null
 )
 
 object UsuarioRepositorio {
     private val usuarios = mutableListOf(
-        Usuario("John Doe", "johndoe@lemac.cl", "123456"),
-        Usuario("Andres Olguin", "olguinandres@lemac.cl", "12345678")
+        Usuario(1, "usuario_demo", "123456"),
+        Usuario(2, "usuario_prueba", "abc12345")
     )
 
-    fun login(correo: String, contrasena: String): Usuario? =
-        usuarios.firstOrNull {
-            it.correo.equals(correo.trim(), ignoreCase = true) &&
+    var usuarioActual: Usuario? = null
+        private set
+
+    fun login(alias: String, contrasena: String): Usuario? {
+        val usuario = usuarios.firstOrNull {
+            it.alias.equals(alias.trim(), ignoreCase = true) &&
                     it.contrasena == contrasena
         }
+        usuarioActual = usuario
+        return usuario
+    }
 
-    fun existeCorreo(correo: String): Boolean =
-        usuarios.any { it.correo.equals(correo.trim(), ignoreCase = true)}
+    fun existeAlias(alias: String): Boolean =
+        usuarios.any { it.alias.equals(alias.trim(), ignoreCase = true) }
 
-    fun registrar(usuario: Usuario){
-        usuarios.add(usuario.copy(correo = usuario.correo.trim()))
+    fun registrar(alias: String, contrasena: String): Usuario {
+        val nuevo = Usuario(
+            id = (usuarios.maxOfOrNull { it.id } ?: 0) + 1,
+            alias = alias.trim(),
+            contrasena = contrasena
+        )
+        usuarios.add(nuevo)
+        usuarioActual = nuevo
+        return nuevo
+    }
+
+    fun cerrarSesion() {
+        usuarioActual = null
     }
 }
