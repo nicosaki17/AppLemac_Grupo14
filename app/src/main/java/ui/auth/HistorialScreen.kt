@@ -89,7 +89,7 @@ fun HistorialScreen(onVolver: () -> Unit = {}) {
         }
     }
 
-  
+
     porEliminar?.let { registro ->
         AlertDialog(
             onDismissRequest = { porEliminar = null },

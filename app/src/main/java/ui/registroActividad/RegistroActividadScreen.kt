@@ -20,7 +20,7 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RegistroActividadScreen() {
+fun RegistroActividadScreen(onVerHistorial: () -> Unit = {}) {
     var idAmbito by rememberSaveable { mutableStateOf<Int?>(null) }
     var idCategoria by rememberSaveable { mutableStateOf<Int?>(null) }
     var idActividad by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -173,6 +173,12 @@ fun RegistroActividadScreen() {
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.titleSmall
             )
+        }
+        OutlinedButton(
+            onClick = onVerHistorial,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Ver historial")
         }
     }
 }
