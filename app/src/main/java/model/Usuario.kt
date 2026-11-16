@@ -43,4 +43,11 @@ object UsuarioRepositorio {
     fun cerrarSesion() {
         usuarioActual = null
     }
+    fun guardarRecordatorio(activo: Boolean, hora: String?) {
+        val actual = usuarioActual ?: return
+        val actualizado = actual.copy(recordatorioActivo = activo, horaRecordatorio = hora)
+        val i = usuarios.indexOfFirst { it.id == actual.id }
+        if (i >= 0) usuarios[i] = actualizado
+        usuarioActual = actualizado
+    }
 }

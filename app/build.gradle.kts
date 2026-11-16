@@ -55,5 +55,5 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.material3:material3-window-size-class:1.3.1")
-
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 }
