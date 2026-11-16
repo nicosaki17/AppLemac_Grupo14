@@ -11,8 +11,9 @@ import com.example.applemac_grupo14.ui.auth.RegisterScreen
 import com.example.applemac_grupo14.ui.registroActividad.RegistroActividadScreen
 import com.example.applemac_grupo14.ui.screens.HomeScreenRouter
 import com.example.applemac_grupo14.ui.historial.HistorialScreen
+import com.example.applemac_grupo14.ui.recordatorio.RecordatorioScreen
 
-enum class Pantalla { Home, Login, CrearCuenta, Registro, Historial }
+enum class Pantalla { Home, Login, CrearCuenta, Registro, Historial, Recordatorio }
 
 @Composable
 fun AppNavegacion() {
@@ -22,7 +23,7 @@ fun AppNavegacion() {
     BackHandler(enabled = pantalla != Pantalla.Home) {
         pantalla = when (pantalla) {
             Pantalla.CrearCuenta -> Pantalla.Login
-            Pantalla.Historial -> Pantalla.Registro
+            Pantalla.Historial, Pantalla.Recordatorio -> Pantalla.Registro
             else -> Pantalla.Home
         }
     }
@@ -44,10 +45,15 @@ fun AppNavegacion() {
         )
 
         Pantalla.Registro -> RegistroActividadScreen(
-            onVerHistorial = { pantalla = Pantalla.Historial }
+            onVerHistorial = { pantalla = Pantalla.Historial },
+            onVerRecordatorios = { pantalla = Pantalla.Recordatorio }
         )
 
         Pantalla.Historial -> HistorialScreen(
+            onVolver = { pantalla = Pantalla.Registro }
+        )
+
+        Pantalla.Recordatorio -> RecordatorioScreen(
             onVolver = { pantalla = Pantalla.Registro }
         )
     }
