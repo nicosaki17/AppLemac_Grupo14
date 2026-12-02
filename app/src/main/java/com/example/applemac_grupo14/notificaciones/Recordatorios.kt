@@ -57,7 +57,7 @@ object Recordatorios {
                     contexto, Manifest.permission.POST_NOTIFICATIONS
                 ) == PackageManager.PERMISSION_GRANTED
 
-    // Muestra la notificación. Devuelve false si falta el permiso.
+    //Muestra la notificación. Devuelve false si falta el permiso.
     @SuppressLint("MissingPermission")
     fun mostrar(contexto: Context): Boolean {
         if (!tienePermiso(contexto)) return false
