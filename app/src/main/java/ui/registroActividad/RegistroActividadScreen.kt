@@ -11,8 +11,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.applemac_grupo14.model.Catalogo
 import com.example.applemac_grupo14.model.Registro
-import com.example.applemac_grupo14.model.RegistroRepositorio
-import com.example.applemac_grupo14.model.UsuarioRepositorio
 import com.example.applemac_grupo14.model.Validadores
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -21,6 +19,8 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegistroActividadScreen(
+    idUsuario: Int? = null,
+    onGuardar: (Registro) -> Unit = {},
     onVerHistorial: () -> Unit = {},
     onVerRecordatorios: () -> Unit = {}
 ) {
@@ -133,19 +133,18 @@ fun RegistroActividadScreen(
                 errorCategoria = if (idCategoria == null) "Selecciona una categoría" else null
                 errorActividad = if (idActividad == null) "Selecciona una actividad" else null
 
-                val usuario = UsuarioRepositorio.usuarioActual
                 val hayErrores = errorAmbito != null || errorCategoria != null ||
                         errorActividad != null || errorContexto != null ||
                         errorNota != null ||
                         Validadores.intensidad(intensidad.toInt()) != null
 
-                if (!hayErrores && usuario != null) {
-                    val fecha = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
-                        .format(Date())
-                    RegistroRepositorio.agregar(
+                if (idUsuario == null) {
+                    mensajeGuardado = "Debes iniciar sesión para guardar"
+                } else if (!hayErrores) {
+                    val fecha = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
+                    onGuardar(
                         Registro(
-                            id = RegistroRepositorio.siguienteId(),
-                            idUsuario = usuario.id,
+                            idUsuario = idUsuario,
                             idActividad = idActividad!!,
                             fechaHora = fecha,
                             intensidad = intensidad.toInt(),
@@ -154,15 +153,12 @@ fun RegistroActividadScreen(
                         )
                     )
                     mensajeGuardado = "Registro guardado correctamente"
-                    // Limpia el formulario para un nuevo registro
                     idAmbito = null
                     idCategoria = null
                     idActividad = null
                     intensidad = 5f
                     contexto = ""
                     nota = ""
-                } else if (usuario == null) {
-                    mensajeGuardado = "Debes iniciar sesión para guardar"
                 }
             },
             modifier = Modifier.fillMaxWidth().height(52.dp)

@@ -14,11 +14,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.applemac_grupo14.model.Usuario
-import com.example.applemac_grupo14.model.UsuarioRepositorio
 import com.example.applemac_grupo14.model.Validadores
 
 @Composable
 fun RegisterScreen(
+    onRegistrar: (String, String, (Usuario?) -> Unit) -> Unit = { _, _, r -> r(null) },
     onCuentaCreada: (Usuario) -> Unit = {},
     onVolverALogin: () -> Unit = {}
 ) {
@@ -87,13 +87,14 @@ fun RegisterScreen(
         Button(
             onClick = {
                 errorAlias = Validadores.alias(alias)
-                    ?: if (UsuarioRepositorio.existeAlias(alias)) "Ese alias ya existe" else null
                 errorContrasena = Validadores.contrasena(contrasena)
                 errorConfirmar = Validadores.confirmacion(contrasena, confirmar)
 
                 if (errorAlias == null && errorContrasena == null && errorConfirmar == null) {
-                    val nuevo = UsuarioRepositorio.registrar(alias, contrasena)
-                    onCuentaCreada(nuevo)
+                    onRegistrar(alias, contrasena) { nuevo ->
+                        if (nuevo != null) onCuentaCreada(nuevo)
+                        else errorAlias = "Ese alias ya existe"
+                    }
                 }
             },
             modifier = Modifier.fillMaxWidth().height(52.dp)

@@ -13,23 +13,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.applemac_grupo14.model.Catalogo
 import com.example.applemac_grupo14.model.Registro
-import com.example.applemac_grupo14.model.RegistroRepositorio
-import com.example.applemac_grupo14.model.UsuarioRepositorio
 import com.example.applemac_grupo14.model.Validadores
 
 @Composable
-fun HistorialScreen(onVolver: () -> Unit = {}) {
-    val idUsuario = UsuarioRepositorio.usuarioActual?.id ?: -1
-
-
-    var registros by remember { mutableStateOf(RegistroRepositorio.deUsuario(idUsuario)) }
+fun HistorialScreen(
+    registros: List<Registro> = emptyList(),
+    onActualizar: (Registro) -> Unit = {},
+    onEliminar: (Registro) -> Unit = {},
+    onVolver: () -> Unit = {}
+) {
     var filtroAmbito by remember { mutableStateOf<Int?>(null) }
     var editando by remember { mutableStateOf<Registro?>(null) }
     var porEliminar by remember { mutableStateOf<Registro?>(null) }
-
-    fun refrescar() {
-        registros = RegistroRepositorio.deUsuario(idUsuario)
-    }
 
     val visibles = registros.filter {
         filtroAmbito == null || Catalogo.ambitoDeActividad(it.idActividad)?.id == filtroAmbito
@@ -48,7 +43,6 @@ fun HistorialScreen(onVolver: () -> Unit = {}) {
             TextButton(onClick = onVolver) { Text("Nuevo registro") }
         }
 
-        // Filtro por ámbito
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -89,34 +83,22 @@ fun HistorialScreen(onVolver: () -> Unit = {}) {
         }
     }
 
-
     porEliminar?.let { registro ->
         AlertDialog(
             onDismissRequest = { porEliminar = null },
             title = { Text("Eliminar registro") },
             text = { Text("¿Seguro que quieres eliminar este registro? No se puede deshacer.") },
             confirmButton = {
-                TextButton(onClick = {
-                    RegistroRepositorio.eliminar(registro.id)
-                    porEliminar = null
-                    refrescar()
-                }) { Text("Eliminar") }
+                TextButton(onClick = { onEliminar(registro); porEliminar = null }) { Text("Eliminar") }
             },
-            dismissButton = {
-                TextButton(onClick = { porEliminar = null }) { Text("Cancelar") }
-            }
+            dismissButton = { TextButton(onClick = { porEliminar = null }) { Text("Cancelar") } }
         )
     }
 
-    // Edición
     editando?.let { registro ->
         EditarRegistroDialog(
             registro = registro,
-            onGuardar = {
-                RegistroRepositorio.actualizar(it)
-                editando = null
-                refrescar()
-            },
+            onGuardar = { onActualizar(it); editando = null },
             onCancelar = { editando = null }
         )
     }

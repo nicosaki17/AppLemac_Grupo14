@@ -15,11 +15,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.applemac_grupo14.model.Usuario
-import com.example.applemac_grupo14.model.UsuarioRepositorio
 import com.example.applemac_grupo14.model.Validadores
 
 @Composable
 fun LoginScreen(
+    onLogin: (String, String, (Usuario?) -> Unit) -> Unit = { _, _, r -> r(null) },
     onLoginExitoso: (Usuario) -> Unit = {},
     onIrACrearCuenta: () -> Unit = {}
 ) {
@@ -91,9 +91,10 @@ fun LoginScreen(
                 errorAlias = Validadores.alias(alias)
                 errorContrasena = if (contrasena.isEmpty()) "Ingresa tu contraseña" else null
                 if (errorAlias == null && errorContrasena == null) {
-                    val usuario = UsuarioRepositorio.login(alias, contrasena)
-                    if (usuario != null) onLoginExitoso(usuario)
-                    else errorGeneral = "Alias o contraseña incorrectos"
+                    onLogin(alias, contrasena) { usuario ->
+                        if (usuario != null) onLoginExitoso(usuario)
+                        else errorGeneral = "Alias o contraseña incorrectos"
+                    }
                 }
             },
             modifier = Modifier.fillMaxWidth().height(52.dp)

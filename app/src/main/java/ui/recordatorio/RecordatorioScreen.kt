@@ -14,14 +14,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.applemac_grupo14.model.UsuarioRepositorio
+import com.example.applemac_grupo14.model.Usuario
 import com.example.applemac_grupo14.notificaciones.Recordatorios
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecordatorioScreen(onVolver: () -> Unit = {}) {
+fun RecordatorioScreen(
+    usuario: Usuario? = null,
+    onGuardarRecordatorio: (Boolean, String) -> Unit = { _, _ -> },
+    onVolver: () -> Unit = {}
+) {
     val contexto = LocalContext.current
-    val usuario = UsuarioRepositorio.usuarioActual
 
     val partes = usuario?.horaRecordatorio?.split(":")
     val horaInicial = partes?.getOrNull(0)?.toIntOrNull() ?: 20
@@ -36,11 +39,11 @@ fun RecordatorioScreen(onVolver: () -> Unit = {}) {
         if (activo) {
             Recordatorios.crearCanal(contexto)
             Recordatorios.programar(contexto, reloj.hour, reloj.minute)
-            UsuarioRepositorio.guardarRecordatorio(true, hora)
+            onGuardarRecordatorio(true, hora)
             mensaje = "Recordatorio programado todos los días a las $hora"
         } else {
             Recordatorios.cancelar(contexto)
-            UsuarioRepositorio.guardarRecordatorio(false, hora)
+            onGuardarRecordatorio(false, hora)
             mensaje = "Recordatorio desactivado"
         }
     }
