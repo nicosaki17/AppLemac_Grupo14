@@ -1,4 +1,8 @@
 package com.example.applemac_grupo14.model
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
 
 data class Ambito(val id: Int, val nombre: String)
 
@@ -11,8 +15,18 @@ data class Actividad(
     val idCategoria: Int
 )
 
+@Entity(
+    tableName = "registro",
+    foreignKeys = [ForeignKey(
+        entity = Usuario::class,
+        parentColumns = ["id"],
+        childColumns = ["idUsuario"],
+        onDelete = ForeignKey.CASCADE
+    )],
+    indices = [Index("idUsuario")]
+)
 data class Registro(
-    val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val idUsuario: Int,
     val idActividad: Int,
     val fechaHora: String,
@@ -59,23 +73,5 @@ object Catalogo {
         val actividad = actividadPorId(idActividad) ?: return null
         val categoria = categorias.firstOrNull { it.id == actividad.idCategoria } ?: return null
         return ambitos.firstOrNull { it.id == categoria.idAmbito }
-    }
-}
-
-object RegistroRepositorio {
-    private val registros = mutableListOf<Registro>()
-
-    fun agregar(registro: Registro) { registros.add(registro) }
-
-    fun eliminar(id: Int) { registros.removeAll { it.id == id } }
-
-    fun deUsuario(idUsuario: Int): List<Registro> =
-        registros.filter { it.idUsuario == idUsuario }
-            .sortedByDescending { it.fechaHora }
-
-    fun siguienteId(): Int = (registros.maxOfOrNull { it.id } ?: 0) + 1
-    fun actualizar(registro: Registro) {
-        val i = registros.indexOfFirst { it.id == registro.id }
-        if (i >= 0) registros[i] = registro
     }
 }
