@@ -1,0 +1,9 @@
+[
+  { "id": 1, "nombre": "Rutina de mañana", "descripcion": "Organizar tareas del día", "idCategoria": 1 },
+  { "id": 2, "nombre": "Pausa por sobrecarga", "descripcion": "Descanso ante exceso de estímulos", "idCategoria": 2 },
+  { "id": 3, "nombre": "Atención plena", "descripcion": "Práctica de mindfulness", "idCategoria": 3 },
+  { "id": 4, "nombre": "Tolerancia al malestar", "descripcion": "Estrategia para momentos difíciles", "idCategoria": 4 },
+  { "id": 5, "nombre": "Check-in diario", "descripcion": "Estado de ánimo e intensidad", "idCategoria": 5 },
+  { "id": 6, "nombre": "Registro de impulso", "descripcion": "Nivel de craving y desencadenante", "idCategoria": 6 },
+  { "id": 7, "nombre": "Llamar a una persona de apoyo", "descripcion": "Acción protectora", "idCategoria": 7 }
+]
