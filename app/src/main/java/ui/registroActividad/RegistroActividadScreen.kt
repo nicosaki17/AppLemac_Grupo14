@@ -22,7 +22,8 @@ fun RegistroActividadScreen(
     idUsuario: Int? = null,
     onGuardar: (Registro) -> Unit = {},
     onVerHistorial: () -> Unit = {},
-    onVerRecordatorios: () -> Unit = {}
+    onVerRecordatorios: () -> Unit = {},
+    onVerCatalogo: () -> Unit = {}
 ) {
     var idAmbito by rememberSaveable { mutableStateOf<Int?>(null) }
     var idCategoria by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -185,11 +186,18 @@ fun RegistroActividadScreen(
         ) {
             Text("Recordatorios")
         }
+        OutlinedButton(
+            onClick = onVerCatalogo,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Catálogo (API)")
+        }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+
 private fun SelectorDesplegable(
     etiqueta: String,
     opciones: List<Pair<Int, String>>,
