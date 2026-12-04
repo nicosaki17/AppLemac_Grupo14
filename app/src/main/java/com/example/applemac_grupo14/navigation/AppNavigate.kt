@@ -16,8 +16,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.applemac_grupo14.viewmodel.AuthViewModel
 import com.example.applemac_grupo14.viewmodel.RegistroViewModel
+import com.example.applemac_grupo14.ui.catalogo.CatalogoScreen
 
-enum class Pantalla { Home, Login, CrearCuenta, Registro, Historial, Recordatorio }
+enum class Pantalla { Home, Login, CrearCuenta, Registro, Historial, Recordatorio, Catalogo }
 
 @Composable
 fun AppNavegacion() {
@@ -31,7 +32,7 @@ fun AppNavegacion() {
     BackHandler(enabled = pantalla != Pantalla.Home) {
         pantalla = when (pantalla) {
             Pantalla.CrearCuenta -> Pantalla.Login
-            Pantalla.Historial, Pantalla.Recordatorio -> Pantalla.Registro
+            Pantalla.Historial, Pantalla.Recordatorio, Pantalla.Catalogo -> Pantalla.Registro
             else -> Pantalla.Home
         }
     }
@@ -58,7 +59,12 @@ fun AppNavegacion() {
             idUsuario = usuario?.id,
             onGuardar = { registroVm.guardar(it) },
             onVerHistorial = { pantalla = Pantalla.Historial },
-            onVerRecordatorios = { pantalla = Pantalla.Recordatorio }
+            onVerRecordatorios = { pantalla = Pantalla.Recordatorio },
+            onVerCatalogo = { pantalla = Pantalla.Catalogo }
+        )
+
+        Pantalla.Catalogo -> CatalogoScreen(
+            onVolver = { pantalla = Pantalla.Registro }
         )
 
         Pantalla.Historial -> HistorialScreen(
