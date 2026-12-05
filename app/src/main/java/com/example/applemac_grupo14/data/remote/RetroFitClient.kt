@@ -4,9 +4,10 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
-    // Debe terminar en "/"
+    
+
     private const val BASE_URL =
-        "https://raw.githubusercontent.com/TU_USUARIO/TU_REPO/master/api/"
+        "https://raw.githubusercontent.com/nicosaki17/AppLemac_Grupo14/master/api/"
 
     val api: ApiService by lazy {
         Retrofit.Builder()
